@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#07111c">
+
+  <title>AI Command Center</title>
+
+  <style>
+
+    * { box-sizing: border-box; }
+
+    body {
+
+      margin: 0;
+
+      background: #07111c;
+
+      color: #e8f7ff;
+
+      font-family: Arial, sans-serif;
+
+    }
+
+    header {
+
+      padding: 22px 18px;
+
+      border-bottom: 1px solid #16394b;
+
+      background: #0a1926;
+
+    }
+
+    .logo { color: #39d9ff; font-size: 13px; letter-spacing: 3px; }
+
+    h1 { font-size: 25px; margin: 9px 0 5px; }
+
+    .subtitle { color: #8ba9ba; font-size: 13px; }
+
+    main { padding: 18px; max-width: 900px; margin: auto; }
+
+    .status {
+
+      padding: 14px;
+
+      border: 1px solid #16465a;
+
+      border-radius: 12px;
+
+      background: #0c202e;
+
+      margin-bottom: 20px;
+
+    }
+
+    .dot {
+
+      display: inline-block;
+
+      width: 9px; height: 9px;
+
+      background: #39d9ff;
+
+      border-radius: 50%;
+
+      margin-right: 8px;
+
+    }
+
+    h2 { font-size: 17px; margin: 24px 0 12px; }
+
+    .grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+
+      gap: 12px;
+
+    }
+
+    .card {
+
+      background: #0d1d2b;
+
+      border: 1px solid #18384b;
+
+      border-radius: 14px;
+
+      padding: 16px;
+
+      min-height: 110px;
+
+    }
+
+    .card strong { display: block; margin-bottom: 9px; }
+
+    .muted { color: #8ba9ba; font-size: 12px; }
+
+    .value { color: #39d9ff; font-size: 21px; }
+
+    button {
+
+      background: #10364a;
+
+      color: #6de5ff;
+
+      border: 1px solid #24718b;
+
+      border-radius: 9px;
+
+      padding: 11px 14px;
+
+      cursor: pointer;
+
+      font-weight: bold;
+
+    }
+
+    button:active { transform: scale(.98); }
+
+    input {
+
+      width: 100%;
+
+      background: #081722;
+
+      border: 1px solid #285064;
+
+      color: white;
+
+      border-radius: 9px;
+
+      padding: 13px;
+
+      margin: 8px 0;
+
+    }
+
+    .task {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      padding: 12px 0;
+
+      border-bottom: 1px solid #183344;
+
+    }
+
+    .task.done span { text-decoration: line-through; color: #718996; }
+
+    footer {
+
+      color: #658293;
+
+      text-align: center;
+
+      font-size: 11px;
+
+      padding: 30px 15px;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <div class="logo">INDEPENDENT AI SYSTEM</div>
+
+    <h1>AI Command Center</h1>
+
+    <div class="subtitle">Deine zentrale Agenten-Steuerung</div>
+
+  </header>
+
+  <main>
+
+    <div class="status">
+
+      <span class="dot"></span>
+
+      <strong>Systemoberfläche aktiv</strong>
+
+      <div class="muted">Lokaler Dashboard-Prototyp</div>
+
+    </div>
+
+    <h2>Übersicht</h2>
+
+    <div class="grid">
+
+      <div class="card">
+
+        <strong>KI-Agenten</strong>
+
+        <div class="value">0</div>
+
+        <div class="muted">Noch nicht verbunden</div>
+
+      </div>
+
+      <div class="card">
+
+        <strong>Workflows</strong>
+
+        <div class="value">0</div>
+
+        <div class="muted">Noch nicht aktiviert</div>
+
+      </div>
+
+      <div class="card">
+
+        <strong>Aufgaben</strong>
+
+        <div class="value" id="taskCount">0</div>
+
+        <div class="muted">Lokale Aufgaben</div>
+
+      </div>
+
+      <div class="card">
+
+        <strong>Einnahmen</strong>
+
+        <div class="value">0 €</div>
+
+        <div class="muted">Noch keine Einträge</div>
+
+      </div>
+
+    </div>
+
+    <h2>Deine Agenten</h2>
+
+    <div class="grid">
+
+      <div class="card">
+
+        <strong>🔎 Research Agent</strong>
+
+        <div class="muted">Sucht Chancen und Informationen</div>
+
+      </div>
+
+      <div class="card">
+
+        <strong>💼 Business Agent</strong>
+
+        <div class="muted">Unterstützt bei Geschäftsmodellen</div>
+
+      </div>
+
+      <div class="card">
+
+        <strong>📨 Outreach Agent</strong>
+
+        <div class="muted">Bereitet Kundenkontakte vor</div>
+
+      </div>
+
+      <div class="card">
+
+        <strong>📊 Finance Agent</strong>
+
+        <div class="muted">Unterstützt Einnahmen und Ausgaben</div>
+
+      </div>
+
+    </div>
+
+    <h2>Aufgaben verwalten</h2>
+
+    <input id="taskInput" placeholder="Neue Aufgabe eingeben...">
+
+    <button onclick="addTask()">+ Aufgabe hinzufügen</button>
+
+    <div id="taskList"></div>
+
+    <h2>Systemmodule</h2>
+
+    <div class="grid">
+
+      <div class="card"><strong>Automatisierung</strong><div class="muted">Workflows vorbereiten</div></div>
+
+      <div class="card"><strong>Auftragsakquise</strong><div class="muted">Neue Aufträge organisieren</div></div>
+
+      <div class="card"><strong>Projektsteuerung</strong><div class="muted">Projekte im Blick behalten</div></div>
+
+      <div class="card"><strong>Sicherheit</strong><div class="muted">Freigaben und Zugriffe kontrollieren</div></div>
+
+    </div>
+
+  </main>
+
+  <footer>
+
+    AI COMMAND CENTER · PROTOTYP · VERSION 0.1
+
+  </footer>
+
+  <script>
+
+    let tasks = [];
+
+    function addTask() {
+
+      const input = document.getElementById("taskInput");
+
+      const value = input.value.trim();
+
+      if (!value) return;
+
+      tasks.push({ text: value, done: false });
+
+      input.value = "";
+
+      renderTasks();
+
+    }
+
+    function toggleTask(index) {
+
+      tasks[index].done = !tasks[index].done;
+
+      renderTasks();
+
+    }
+
+    function renderTasks() {
+
+      const list = document.getElementById("taskList");
+
+      list.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "task" + (task.done ? " done" : "");
+
+        const label = document.createElement("span");
+
+        label.textContent = task.text;
+
+        const button = document.createElement("button");
+
+        button.textContent = task.done ? "Erledigt" : "Abhaken";
+
+        button.onclick = () => toggleTask(index);
+
+        item.append(label, button);
+
+        list.appendChild(item);
+
+      });
+
+      document.getElementById("taskCount").textContent = tasks.length;
