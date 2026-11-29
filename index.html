@@ -1,213 +1,58 @@
+
 <!DOCTYPE html>
-
 <html lang="de">
-
 <head>
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="theme-color" content="#07111c">
-
   <title>AI Command Center</title>
-
-  <style><link rel="stylesheet" href="styles.css"></style>
-
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
-
 <body>
-
   <header>
-
     <div class="logo">INDEPENDENT AI SYSTEM</div>
-
     <h1>AI Command Center</h1>
-
     <div class="subtitle">Deine zentrale Agenten-Steuerung</div>
-
   </header>
 
   <main>
-
     <div class="status">
-
       <span class="dot"></span>
-
       <strong>Systemoberfläche aktiv</strong>
-
       <div class="muted">Lokaler Dashboard-Prototyp</div>
-
     </div>
 
     <h2>Übersicht</h2>
-
     <div class="grid">
-
-      <div class="card">
-
-        <strong>KI-Agenten</strong>
-
-        <div class="value">0</div>
-
-        <div class="muted">Noch nicht verbunden</div>
-
-      </div>
-
-      <div class="card">
-
-        <strong>Workflows</strong>
-
-        <div class="value">0</div>
-
-        <div class="muted">Noch nicht aktiviert</div>
-
-      </div>
-
-      <div class="card">
-
-        <strong>Aufgaben</strong>
-
-        <div class="value" id="taskCount">0</div>
-
-        <div class="muted">Lokale Aufgaben</div>
-
-      </div>
-
-      <div class="card">
-
-        <strong>Einnahmen</strong>
-
-        <div class="value">0 €</div>
-
-        <div class="muted">Noch keine Einträge</div>
-
-      </div>
-
+      <div class="card"><strong>KI-Agenten</strong><div class="value">0</div><div class="muted">Noch nicht verbunden</div></div>
+      <div class="card"><strong>Workflows</strong><div class="value">0</div><div class="muted">Noch nicht aktiviert</div></div>
+      <div class="card"><strong>Aufgaben</strong><div class="value" id="taskCount">0</div><div class="muted">Lokale Aufgaben</div></div>
+      <div class="card"><strong>Einnahmen</strong><div class="value">0 €</div><div class="muted">Noch keine Einträge</div></div>
     </div>
 
     <h2>Deine Agenten</h2>
-
     <div class="grid">
-
-      <div class="card">
-
-        <strong>🔎 Research Agent</strong>
-
-        <div class="muted">Sucht Chancen und Informationen</div>
-
-      </div>
-
-      <div class="card">
-
-        <strong>💼 Business Agent</strong>
-
-        <div class="muted">Unterstützt bei Geschäftsmodellen</div>
-
-      </div>
-
-      <div class="card">
-
-        <strong>📨 Outreach Agent</strong>
-
-        <div class="muted">Bereitet Kundenkontakte vor</div>
-
-      </div>
-
-      <div class="card">
-
-        <strong>📊 Finance Agent</strong>
-
-        <div class="muted">Unterstützt Einnahmen und Ausgaben</div>
-
-      </div>
-
+      <div class="card"><strong>🔎 Research Agent</strong><div class="muted">Sucht Chancen und Informationen</div></div>
+      <div class="card"><strong>💼 Business Agent</strong><div class="muted">Unterstützt bei Geschäftsmodellen</div></div>
+      <div class="card"><strong>📨 Outreach Agent</strong><div class="muted">Bereitet Kundenkontakte vor</div></div>
+      <div class="card"><strong>📊 Finance Agent</strong><div class="muted">Unterstützt Einnahmen und Ausgaben</div></div>
     </div>
 
     <h2>Aufgaben verwalten</h2>
-
-    <input id="taskInput" placeholder="Neue Aufgabe eingeben...">
-
-    <button onclick="addTask()">+ Aufgabe hinzufügen</button>
-
-    <div id="taskList"></div>
+    <input id="taskInput" type="text" placeholder="Neue Aufgabe eingeben..." aria-label="Neue Aufgabe">
+    <button type="button" onclick="addTask()">+ Aufgabe hinzufügen</button>
+    <div id="taskList" aria-live="polite"></div>
 
     <h2>Systemmodule</h2>
-
     <div class="grid">
-
       <div class="card"><strong>Automatisierung</strong><div class="muted">Workflows vorbereiten</div></div>
-
       <div class="card"><strong>Auftragsakquise</strong><div class="muted">Neue Aufträge organisieren</div></div>
-
       <div class="card"><strong>Projektsteuerung</strong><div class="muted">Projekte im Blick behalten</div></div>
-
       <div class="card"><strong>Sicherheit</strong><div class="muted">Freigaben und Zugriffe kontrollieren</div></div>
-
     </div>
-
   </main>
 
-  <footer>
-
-    AI COMMAND CENTER · PROTOTYP · VERSION 0.1
-
-  </footer>
-
-  <script><script src="app.js"></script>
-
-    let tasks = [];
-
-    function addTask() {
-
-      const input = document.getElementById("taskInput");
-
-      const value = input.value.trim();
-
-      if (!value) return;
-
-      tasks.push({ text: value, done: false });
-
-      input.value = "";
-
-      renderTasks();
-
-    }
-
-    function toggleTask(index) {
-
-      tasks[index].done = !tasks[index].done;
-
-      renderTasks();
-
-    }
-
-    function renderTasks() {
-
-      const list = document.getElementById("taskList");
-
-      list.innerHTML = "";
-
-      tasks.forEach((task, index) => {
-
-        const item = document.createElement("div");
-
-        item.className = "task" + (task.done ? " done" : "");
-
-        const label = document.createElement("span");
-
-        label.textContent = task.text;
-
-        const button = document.createElement("button");
-
-        button.textContent = task.done ? "Erledigt" : "Abhaken";
-
-        button.onclick = () => toggleTask(index);
-
-        item.append(label, button);
-
-        list.appendChild(item);
-
-      });
-
-      document.getElementById("taskCount").textContent = tasks.length;
+  <footer>AI COMMAND CENTER · PROTOTYP · VERSION 0.1</footer>
+</body>
+</html>
