@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111c">
   <title>AI Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%2339d9ff%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -13,22 +14,152 @@
     <div class="logo">INDEPENDENT AI SYSTEM</div>
     <h1>AI Command Center</h1>
     <div class="subtitle">Deine zentrale Agenten-Steuerung</div>
+    <nav class="quicknav" aria-label="Bereiche">
+      <a href="#overview">Übersicht</a>
+      <a href="#agent">Auftrags-Agent</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#income">Einnahmen</a>
+      <a href="#tasks">Aufgaben</a>
+      <a href="#projects">Projekte</a>
+      <a href="#log">Protokoll</a>
+    </nav>
   </header>
 
   <main>
-    <div class="status">
-      <span class="dot"></span>
-      <strong>Systemoberfläche aktiv</strong>
-      <div class="muted">Lokaler Dashboard-Prototyp</div>
+    <div class="status" id="systemStatus">
+      <div class="status-row">
+        <div>
+          <span class="dot" id="statusDot"></span>
+          <strong id="statusText">System aktiv</strong>
+          <div class="muted" id="statusNote">Alle Agenten arbeiten lokal in deinem Browser. Nichts wird ohne deine Freigabe gesendet.</div>
+        </div>
+        <button type="button" id="haltBtn" class="btn-danger" aria-pressed="false">Notfall-Stopp</button>
+      </div>
     </div>
 
-    <h2>Übersicht</h2>
-    <div class="grid">
-      <div class="card"><strong>KI-Agenten</strong><div class="value">0</div><div class="muted">Noch nicht verbunden</div></div>
-      <div class="card"><strong>Workflows</strong><div class="value">0</div><div class="muted">Noch nicht aktiviert</div></div>
-      <div class="card"><strong>Aufgaben</strong><div class="value" id="taskCount">0</div><div class="muted">Lokale Aufgaben</div></div>
-      <div class="card"><strong>Einnahmen</strong><div class="value">0 €</div><div class="muted">Noch keine Einträge</div></div>
-    </div>
+    <section id="overview">
+      <h2>Übersicht</h2>
+      <div class="grid">
+        <div class="card"><strong>KI-Agenten</strong><div class="value" id="agentCount">0</div><div class="muted" id="agentNote">lokal einsatzbereit</div></div>
+        <div class="card"><strong>Aufträge in Pipeline</strong><div class="value" id="pipelineCount">0</div><div class="muted" id="pipelineNote">noch keine Analyse</div></div>
+        <div class="card"><strong>Offene Aufgaben</strong><div class="value" id="taskCount">0</div><div class="muted" id="taskNote">lokale Aufgaben</div></div>
+        <div class="card"><strong>Einnahmen (Monat)</strong><div class="value" id="incomeMonth">0 €</div><div class="muted" id="incomeTotal">gesamt 0 €</div></div>
+      </div>
+    </section>
+
+    <section id="agent" aria-labelledby="agent-heading">
+      <h2 id="agent-heading">Auftrags-Agent</h2>
+      <p class="muted section-note">Füge eine Ausschreibung ein (Freelancermap, Upwork, E-Mail). Der Agent prüft Passung, Risiken und Wirtschaftlichkeit und schreibt einen Pitch-Entwurf. Versendet wird nichts: Du gibst frei und kopierst den Text.</p>
+
+      <div class="panel">
+        <label for="jobTitle" class="label">Titel / Projekt-ID</label>
+        <input id="jobTitle" type="text" placeholder="z. B. PROJ-001 – AI Engineer für Agentensysteme">
+
+        <label for="jobText" class="label">Ausschreibungstext</label>
+        <textarea id="jobText" rows="7" placeholder="Ausschreibung hier einfügen …"></textarea>
+
+        <div class="form-row">
+          <div>
+            <label for="jobRate" class="label">Angebotener Satz (€/h, optional)</label>
+            <input id="jobRate" type="number" min="0" step="1" placeholder="z. B. 85">
+          </div>
+          <div>
+            <label for="targetRate" class="label">Dein Mindestsatz (€/h)</label>
+            <input id="targetRate" type="number" min="0" step="1" placeholder="z. B. 75">
+          </div>
+        </div>
+
+        <details class="settings">
+          <summary>Dein Profil (Skills und Signatur)</summary>
+          <label for="profileSkills" class="label">Skills, kommagetrennt</label>
+          <textarea id="profileSkills" rows="3"></textarea>
+          <label for="profileName" class="label">Name für die Signatur</label>
+          <input id="profileName" type="text" placeholder="Dein Name">
+          <button type="button" id="saveProfileBtn" class="btn-secondary">Profil speichern</button>
+        </details>
+
+        <div class="actions">
+          <button type="button" id="analyzeBtn">Analyse starten</button>
+          <button type="button" id="sampleBtn" class="btn-secondary">Beispiel laden</button>
+        </div>
+      </div>
+
+      <div id="analysis" class="analysis" hidden>
+        <div class="analysis-grid">
+          <div class="panel">
+            <h3>Denkprotokoll</h3>
+            <ol id="cotStream" class="cot" aria-live="polite"></ol>
+          </div>
+          <div class="panel">
+            <h3>Feasibility Audit</h3>
+            <div class="verdict" id="verdict"></div>
+            <div class="meter"><div class="meter-fill" id="scoreBar"></div></div>
+            <div class="muted" id="scoreText"></div>
+            <h4>Passende Skills</h4>
+            <div id="matchedSkills" class="chips"></div>
+            <h4>Fehlende / unklare Punkte</h4>
+            <div id="missingSkills" class="chips"></div>
+            <h4>Red Flags</h4>
+            <ul id="redFlags" class="flags"></ul>
+          </div>
+        </div>
+
+        <div class="panel hitl">
+          <div class="hitl-head">
+            <h3>Pitch-Entwurf</h3>
+            <span class="badge-wait" id="hitlBadge">Wartet auf Freigabe</span>
+          </div>
+          <textarea id="pitchText" rows="12" aria-label="Pitch-Entwurf"></textarea>
+          <div class="actions">
+            <button type="button" id="approveBtn">Freigeben und kopieren</button>
+            <button type="button" id="rejectBtn" class="btn-secondary">Verwerfen</button>
+          </div>
+          <p class="muted">Freigeben speichert den Auftrag in der Pipeline und kopiert den Pitch in die Zwischenablage. Das Absenden machst du selbst auf der Plattform.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline" aria-labelledby="pipeline-heading">
+      <h2 id="pipeline-heading">Auftrags-Pipeline</h2>
+      <div id="pipelineList" class="list"></div>
+    </section>
+
+    <section id="income" aria-labelledby="income-heading">
+      <h2 id="income-heading">Einnahmen</h2>
+      <div class="panel">
+        <div class="form-row form-row-3">
+          <div>
+            <label for="incomeSource" class="label">Quelle</label>
+            <input id="incomeSource" type="text" placeholder="z. B. Shop, Freelance, Beats">
+          </div>
+          <div>
+            <label for="incomeAmount" class="label">Betrag (€)</label>
+            <input id="incomeAmount" type="number" min="0" step="0.01" placeholder="0,00">
+          </div>
+          <div>
+            <label for="incomeDate" class="label">Datum</label>
+            <input id="incomeDate" type="date">
+          </div>
+        </div>
+        <button type="button" id="addIncomeBtn">+ Einnahme erfassen</button>
+      </div>
+      <div id="incomeList" class="list"></div>
+    </section>
+
+    <section id="tasks" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Aufgaben verwalten</h2>
+      <input id="taskInput" type="text" placeholder="Neue Aufgabe eingeben …" aria-label="Neue Aufgabe">
+      <div class="actions">
+        <button type="button" id="addTaskBtn">+ Aufgabe hinzufügen</button>
+        <button type="button" id="exportTasksBtn" class="btn-secondary">Offene Aufgaben als Liste kopieren</button>
+      </div>
+      <div id="taskList" aria-live="polite"></div>
+    </section>
+
+    <section id="agents" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">Deine Agenten</h2>
+      <div class="grid" id="agentGrid"></div>
+    </section>
 
     <section id="projects" aria-labelledby="projects-heading">
       <h2 id="projects-heading">Projekte</h2>
@@ -36,28 +167,18 @@
       <div id="projectGrid" class="grid project-grid"></div>
     </section>
 
-    <h2>Deine Agenten</h2>
-    <div class="grid">
-      <div class="card"><strong>🔎 Research Agent</strong><div class="muted">Sucht Chancen und Informationen</div></div>
-      <div class="card"><strong>💼 Business Agent</strong><div class="muted">Unterstützt bei Geschäftsmodellen</div></div>
-      <div class="card"><strong>📨 Outreach Agent</strong><div class="muted">Bereitet Kundenkontakte vor</div></div>
-      <div class="card"><strong>📊 Finance Agent</strong><div class="muted">Unterstützt Einnahmen und Ausgaben</div></div>
-    </div>
-
-    <h2>Aufgaben verwalten</h2>
-    <input id="taskInput" type="text" placeholder="Neue Aufgabe eingeben..." aria-label="Neue Aufgabe">
-    <button type="button" onclick="addTask()">+ Aufgabe hinzufügen</button>
-    <div id="taskList" aria-live="polite"></div>
-
-    <h2>Systemmodule</h2>
-    <div class="grid">
-      <div class="card"><strong>Automatisierung</strong><div class="muted">Workflows vorbereiten</div></div>
-      <div class="card"><strong>Auftragsakquise</strong><div class="muted">Neue Aufträge organisieren</div></div>
-      <div class="card"><strong>Projektsteuerung</strong><div class="muted">Projekte im Blick behalten</div></div>
-      <div class="card"><strong>Sicherheit</strong><div class="muted">Freigaben und Zugriffe kontrollieren</div></div>
-    </div>
+    <section id="log" aria-labelledby="log-heading">
+      <h2 id="log-heading">Aktivitätsprotokoll</h2>
+      <div class="actions">
+        <button type="button" id="exportDataBtn" class="btn-secondary">Daten sichern (JSON)</button>
+        <label class="btn-secondary file-btn">Daten wiederherstellen<input type="file" id="importDataInput" accept="application/json" hidden></label>
+      </div>
+      <ul id="logList" class="log"></ul>
+    </section>
   </main>
 
-  <footer>AI COMMAND CENTER · PROTOTYP · VERSION 0.1</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer>AI COMMAND CENTER · PROTOTYP · VERSION 0.2</footer>
 </body>
 </html>
