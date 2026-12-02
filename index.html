@@ -4,31 +4,126 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111c">
+  <meta name="description" content="AI Command Center – zentrale Steuerung für KI-Agenten, Dropshipping, Workflows, Aufgaben und Einnahmen.">
   <title>AI Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2307111c%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%2339d9ff%27/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
   <header>
     <div class="logo">INDEPENDENT AI SYSTEM</div>
     <h1>AI Command Center</h1>
     <div class="subtitle">Deine zentrale Agenten-Steuerung</div>
+    <nav aria-label="Bereiche">
+      <a href="#overview">Übersicht</a>
+      <a href="#dropshipping">Dropshipping</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#finance">Einnahmen</a>
+      <a href="#tasks">Aufgaben</a>
+      <a href="#projects">Projekte</a>
+      <a href="#data">Daten</a>
+    </nav>
   </header>
 
-  <main>
+  <main id="main">
     <div class="status">
       <span class="dot"></span>
       <strong>Systemoberfläche aktiv</strong>
-      <div class="muted">Lokaler Dashboard-Prototyp</div>
+      <div class="muted">Lokaler Dashboard-Prototyp · Daten werden nur in diesem Browser gespeichert</div>
     </div>
 
-    <h2>Übersicht</h2>
-    <div class="grid">
-      <div class="card"><strong>KI-Agenten</strong><div class="value">0</div><div class="muted">Noch nicht verbunden</div></div>
-      <div class="card"><strong>Workflows</strong><div class="value">0</div><div class="muted">Noch nicht aktiviert</div></div>
-      <div class="card"><strong>Aufgaben</strong><div class="value" id="taskCount">0</div><div class="muted">Lokale Aufgaben</div></div>
-      <div class="card"><strong>Einnahmen</strong><div class="value">0 €</div><div class="muted">Noch keine Einträge</div></div>
-    </div>
+    <section id="overview" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Übersicht</h2>
+      <div class="grid">
+        <div class="card"><strong>Shop-Launch</strong><div class="value" id="launchCount">0 %</div><div class="muted" id="launchHint">Checkliste</div></div>
+        <div class="card"><strong>Workflows</strong><div class="value" id="workflowCount">0</div><div class="muted" id="workflowHint">Noch nicht aktiviert</div></div>
+        <div class="card"><strong>Aufgaben</strong><div class="value" id="taskCount">0</div><div class="muted" id="taskHint">Lokale Aufgaben</div></div>
+        <div class="card"><strong>Einnahmen</strong><div class="value" id="incomeCount">0 €</div><div class="muted" id="incomeHint">Noch keine Einträge</div></div>
+        <div class="card"><strong>KI-Agenten</strong><div class="value">0</div><div class="muted">Noch nicht verbunden</div></div>
+      </div>
+    </section>
+
+    <section id="dropshipping" aria-labelledby="dropshipping-heading">
+      <h2 id="dropshipping-heading">Dropshipping-Shop</h2>
+      <p class="muted section-note">WordPress + WooCommerce + AliDropship + Stripe + PayPal. Launch-Checkliste aus dem Einrichtungsleitfaden.</p>
+
+      <div class="card progress-card">
+        <div class="progress-head">
+          <strong>Launch-Fortschritt</strong>
+          <button type="button" id="launchReset" class="btn-small btn-ghost">Zurücksetzen</button>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Launch-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-bar" id="launchBar"></div>
+        </div>
+        <div class="muted" id="launchText"></div>
+      </div>
+
+      <div id="launchPhases" class="phase-list"></div>
+
+      <div class="card routine-card">
+        <div class="progress-head">
+          <strong>Tagesroutine · <span id="routineDate"></span></strong>
+          <span class="muted" id="routineStatus"></span>
+        </div>
+        <p class="muted">Setzt sich jeden Tag automatisch zurück. Ca. 15–30 Minuten.</p>
+        <ul id="routineList" class="checklist"></ul>
+      </div>
+    </section>
+
+    <section id="workflows" aria-labelledby="workflows-heading">
+      <h2 id="workflows-heading">Workflows</h2>
+      <p class="muted section-note">Status setzen oder die Schritte eines Workflows als Aufgaben übernehmen.</p>
+      <p class="notice" id="workflowNotice" aria-live="polite"></p>
+      <div id="workflowGrid" class="grid workflow-grid"></div>
+    </section>
+
+    <section id="finance" aria-labelledby="finance-heading">
+      <h2 id="finance-heading">Einnahmen &amp; Ausgaben</h2>
+      <div class="grid">
+        <div class="card"><strong>Einnahmen</strong><div class="value pos" id="financeIncome">0,00 €</div></div>
+        <div class="card"><strong>Ausgaben</strong><div class="value neg" id="financeExpense">0,00 €</div></div>
+        <div class="card"><strong>Gewinn</strong><div class="value" id="financeProfit">0,00 €</div></div>
+      </div>
+
+      <form id="financeForm" class="card finance-form" novalidate>
+        <div class="form-row">
+          <label>Datum<input name="date" type="date" required></label>
+          <label>Art
+            <select name="type">
+              <option value="einnahme">Einnahme</option>
+              <option value="ausgabe">Ausgabe</option>
+            </select>
+          </label>
+          <label>Betrag (€)<input name="amount" type="text" inputmode="decimal" placeholder="z. B. 49,90" required></label>
+        </div>
+        <label>Beschreibung<input name="text" type="text" placeholder="z. B. Bestellung #1001 oder AliDropship-Lizenz" required></label>
+        <p class="form-error" id="financeError" aria-live="polite"></p>
+        <button type="submit">+ Eintrag hinzufügen</button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="finance-table">
+          <thead>
+            <tr><th>Datum</th><th>Beschreibung</th><th>Art</th><th class="num">Betrag</th><th><span class="sr-only">Aktion</span></th></tr>
+          </thead>
+          <tbody id="financeBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tasks" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Aufgaben verwalten</h2>
+      <input id="taskInput" type="text" placeholder="Neue Aufgabe eingeben..." aria-label="Neue Aufgabe">
+      <div class="button-row">
+        <button type="button" id="taskAdd">+ Aufgabe hinzufügen</button>
+        <button type="button" id="taskClear" class="btn-ghost">Erledigte entfernen</button>
+      </div>
+      <div id="taskList" aria-live="polite"></div>
+    </section>
 
     <section id="projects" aria-labelledby="projects-heading">
       <h2 id="projects-heading">Projekte</h2>
@@ -36,28 +131,41 @@
       <div id="projectGrid" class="grid project-grid"></div>
     </section>
 
-    <h2>Deine Agenten</h2>
-    <div class="grid">
-      <div class="card"><strong>🔎 Research Agent</strong><div class="muted">Sucht Chancen und Informationen</div></div>
-      <div class="card"><strong>💼 Business Agent</strong><div class="muted">Unterstützt bei Geschäftsmodellen</div></div>
-      <div class="card"><strong>📨 Outreach Agent</strong><div class="muted">Bereitet Kundenkontakte vor</div></div>
-      <div class="card"><strong>📊 Finance Agent</strong><div class="muted">Unterstützt Einnahmen und Ausgaben</div></div>
-    </div>
+    <section aria-labelledby="agents-heading">
+      <h2 id="agents-heading">Deine Agenten</h2>
+      <div class="grid">
+        <div class="card"><strong>🔎 Research Agent</strong><div class="muted">Sucht Chancen und Informationen</div></div>
+        <div class="card"><strong>💼 Business Agent</strong><div class="muted">Unterstützt bei Geschäftsmodellen</div></div>
+        <div class="card"><strong>📨 Outreach Agent</strong><div class="muted">Bereitet Kundenkontakte vor</div></div>
+        <div class="card"><strong>📊 Finance Agent</strong><div class="muted">Unterstützt Einnahmen und Ausgaben</div></div>
+      </div>
+    </section>
 
-    <h2>Aufgaben verwalten</h2>
-    <input id="taskInput" type="text" placeholder="Neue Aufgabe eingeben..." aria-label="Neue Aufgabe">
-    <button type="button" onclick="addTask()">+ Aufgabe hinzufügen</button>
-    <div id="taskList" aria-live="polite"></div>
+    <section aria-labelledby="modules-heading">
+      <h2 id="modules-heading">Systemmodule</h2>
+      <div class="grid">
+        <a class="card card-link" href="#workflows"><strong>Automatisierung</strong><div class="muted">Workflows W1–W10 steuern</div></a>
+        <a class="card card-link" href="https://github.com/wantedbeats-maker/.github-workflows-auftragssuche.yml" target="_blank" rel="noopener noreferrer"><strong>Auftragsakquise</strong><div class="muted">Automatische Auftragssuche öffnen</div></a>
+        <a class="card card-link" href="#projects"><strong>Projektsteuerung</strong><div class="muted">Projekte im Blick behalten</div></a>
+        <a class="card card-link" href="#data"><strong>Sicherheit</strong><div class="muted">Daten sichern und wiederherstellen</div></a>
+      </div>
+    </section>
 
-    <h2>Systemmodule</h2>
-    <div class="grid">
-      <div class="card"><strong>Automatisierung</strong><div class="muted">Workflows vorbereiten</div></div>
-      <div class="card"><strong>Auftragsakquise</strong><div class="muted">Neue Aufträge organisieren</div></div>
-      <div class="card"><strong>Projektsteuerung</strong><div class="muted">Projekte im Blick behalten</div></div>
-      <div class="card"><strong>Sicherheit</strong><div class="muted">Freigaben und Zugriffe kontrollieren</div></div>
-    </div>
+    <section id="data" aria-labelledby="data-heading">
+      <h2 id="data-heading">Daten &amp; Backup</h2>
+      <div class="card">
+        <p class="muted">Alle Einträge liegen im lokalen Speicher dieses Browsers. Sichere sie regelmäßig als Datei, um sie auf ein anderes Gerät zu übertragen oder vor dem Löschen des Browsers zu schützen.</p>
+        <div class="button-row">
+          <button type="button" id="dataExport">Backup herunterladen</button>
+          <label class="button btn-ghost file-label">Backup laden
+            <input type="file" id="dataImport" accept="application/json,.json" class="sr-only">
+          </label>
+        </div>
+        <p class="muted" id="dataStatus" aria-live="polite"></p>
+      </div>
+    </section>
   </main>
 
-  <footer>AI COMMAND CENTER · PROTOTYP · VERSION 0.1</footer>
+  <footer>AI COMMAND CENTER · PROTOTYP · VERSION 0.2</footer>
 </body>
 </html>
