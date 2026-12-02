@@ -1,0 +1,85 @@
+name: ChatNow AI Responder
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  respond:
+    if: github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Respond with ChatNow / OpenAI
+        env:
+          CHATNOW_API_KEY: ${{ secrets.CHATNOW_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CHATNOW_API_URL: ${{ secrets.CHATNOW_API_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os, requests, json
+
+          api_url = os.getenv("CHATNOW_API_URL") or "https://api.openai.com/v1/chat/completions"
+          api_key = os.getenv("CHATNOW_API_KEY") or os.getenv("OPENAI_API_KEY")
+          if not api_key:
+              print("No API key found, skipping.")
+              exit(0)
+
+          prompt = os.getenv("COMMENT_BODY", "")
+          if not prompt.strip():
+              exit(0)
+
+          headers = {
+              "Authorization": f"Bearer {api_key}",
+              "Content-Type": "application/json"
+          }
+          payload = {
+              "model": "gpt-4o-mini",
+              "messages": [
+                  {"role": "system", "content": "You are a helpful assistant on GitHub. Reply concisely and professionally in the same language as the user comment."},
+                  {"role": "user", "content": prompt}
+              ],
+              "max_tokens": 500,
+              "temperature": 0.7
+          }
+
+          try:
+              r = requests.post(api_url, headers=headers, json=payload, timeout=60)
+              r.raise_for_status()
+              data = r.json()
+              reply = data["choices"][0]["message"]["content"].strip()
+          except Exception as e:
+              reply = f"⚠️ Fehler beim Aufruf der API: {str(e)}"
+
+          # Post comment back
+          owner, repo = os.getenv("REPO").split("/")
+          issue_num = os.getenv("ISSUE_NUMBER")
+          comment_url = f"https://api.github.com/repos/{owner}/{repo}/issues/{issue_num}/comments"
+          gh_headers = {
+              "Authorization": f"Bearer {os.getenv('GITHUB_TOKEN')}",
+              "Accept": "application/vnd.github+json"
+          }
+          requests.post(comment_url, headers=gh_headers, json={"body": reply}, timeout=30)
+          print("Reply posted.")
+          PY
